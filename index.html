@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KEW.PA-9 - Borang Permohonan Pergerakan/Pinjaman Aset Alih</title>
+    <!-- Tailwind CSS untuk styling pantas -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Menggunakan font Tinos (alternatif Times New Roman) untuk rupa dokumen kerajaan */
+        @import url('https://fonts.googleapis.com/css2?family=Tinos:wght@400;700&display=swap');
+
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Tinos', serif;
+            background-color: #525659;
+            -webkit-print-color-adjust: exact;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .a4-paper {
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 15mm 15mm;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        /* --- Header Styles --- */
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10pt;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .form-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 12pt;
+            text-transform: uppercase;
+            text-decoration: underline;
+            margin: 20px 0 30px 0;
+        }
+
+        /* --- Form Input Styles --- */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 40px;
+            row-gap: 10px;
+            margin-bottom: 20px;
+            font-size: 11pt;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .label {
+            width: 130px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .colon {
+            width: 15px;
+            text-align: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        /* Input field that looks like a dotted line */
+        .input-field {
+            flex-grow: 1;
+            border: none;
+            border-bottom: 1px dotted #000;
+            outline: none;
+            font-family: 'Tinos', serif;
+            font-size: 11pt;
+            padding-left: 5px;
+            background: transparent;
+            height: 20px;
+        }
+
+        .input-field:focus {
+            background-color: #fefce8;
+        }
+
+        /* --- Table Styles --- */
+        .custom-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10pt;
+            margin-bottom: 20px;
+            border: 1px solid black;
+            table-layout: fixed; /* Penting untuk wrap text */
+        }
+
+        .custom-table th, .custom-table td {
+            border: 1px solid black;
+            padding: 5px;
+            vertical-align: top;
+        }
+
+        .custom-table th {
+            background-color: #f3f4f6;
+            text-align: center;
+            font-weight: bold;
+            vertical-align: middle;
+        }
+
+        /* Editable Div dalam Table */
+        .editable-cell {
+            width: 100%;
+            min-height: 25px;
+            outline: none;
+            word-wrap: break-word; /* Memastikan teks turun ke bawah */
+            overflow-wrap: break-word;
+            white-space: pre-wrap;
+            font-family: 'Tinos', serif;
+            font-size: 10pt;
+            display: block;
+        }
+        
+        /* Placeholder styling */
+        .editable-cell:empty:before {
+            content: attr(data-placeholder);
+            color: #ccc;
+            font-style: italic;
+            font-size: 9pt;
+            pointer-events: none;
+        }
+
+        /* --- Signature Section --- */
+        .signature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            font-size: 10pt;
+            margin-top: 10px;
+        }
+
+        .sig-box {
+            padding: 10px;
+        }
+
+        .sig-title {
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .sig-row {
+            display: flex;
+            margin-bottom: 5px;
+            align-items: flex-end;
+        }
+
+        .sig-label {
+            width: 60px;
+        }
+
+        .sig-colon {
+            width: 10px;
+            text-align: center;
+        }
+
+        .sig-input {
+            flex-grow: 1;
+            border: none;
+            border-bottom: 1px dotted #000;
+            outline: none;
+            font-family: 'Tinos', serif;
+            background: transparent;
+        }
+
+        /* --- Utilities --- */
+        .no-print-toolbar {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            background-color: #374151;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: sans-serif;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover { background-color: #1f2937; }
+        .btn:active { transform: translateY(1px); }
+
+        .delete-btn {
+            color: red;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            user-select: none;
+        }
+        
+        .delete-btn:hover { color: darkred; }
+
+        /* --- Print Mode --- */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+                display: block;
+            }
+            .a4-paper {
+                box-shadow: none;
+                width: 100%;
+                margin: 0;
+                padding: 15mm;
+                max-width: none;
+            }
+            .no-print-toolbar, .delete-btn, .editable-cell:empty:before {
+                display: none !important;
+            }
+            .input-field, .sig-input {
+                background-color: transparent !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toolbar Terapung -->
+    <div class="no-print-toolbar">
+        <button type="button" onclick="window.focus(); window.print();" class="btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            Cetak / Simpan PDF
+        </button>
+        <button type="button" onclick="addRow()" class="btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+             Tambah Aset
+        </button>
+    </div>
+
+    <div class="a4-paper">
+        
+        <!-- Header Rasmi -->
+        <div class="header-top">
+            <div>
+                Pekeliling Perbendaharaan Malaysia
+            </div>
+            <div style="text-align: right;">
+                AM 2.4 Lampiran A<br>
+                <strong>KEW.PA-9</strong>
+            </div>
+        </div>
+
+        <!-- No Permohonan -->
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 10px; align-items: center;">
+            <span style="font-weight: bold; font-size: 10pt; margin-right: 5px;">No. Permohonan:</span>
+            <input type="text" class="input-field" style="width: 150px; flex-grow: 0;" placeholder="">
+        </div>
+
+        <div class="form-title">
+            BORANG PERMOHONAN PERGERAKAN/ PINJAMAN ASET ALIH
+        </div>
+
+        <!-- Grid Maklumat Pemohon -->
+        <div class="info-grid">
+            <!-- Kiri -->
+            <div>
+                <div class="input-row">
+                    <span class="label">Nama Pemohon</span>
+                    <span class="colon">:</span>
+                    <input type="text" class="input-field">
+                </div>
+                <div class="input-row">
+                    <span class="label">Jawatan</span>
+                    <span class="colon">:</span>
+                    <input type="text" class="input-field">
+                </div>
+                <div class="input-row">
+                    <span class="label">Bahagian</span>
+                    <span class="colon">:</span>
+                    <input type="text" class="input-field">
+                </div>
+            </div>
+
+            <!-- Kanan -->
+            <div>
+                <div class="input-row">
+                    <span class="label">Tujuan</span>
+                    <span class="colon">:</span>
+                    <input type="text" class="input-field">
+                </div>
+                <div class="input-row">
+                    <span class="label">Tempat Digunakan</span>
+                    <span class="colon">:</span>
+                    <input type="text" class="input-field">
+                </div>
+                <div class="input-row">
+                    <span class="label">Nama Pengeluar</span>
+                    <span class="colon">:</span>
+                    <input type="text" class="input-field">
+                </div>
+            </div>
+        </div>
+
+        <!-- Jadual Aset -->
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th style="width: 5%;">Bil.</th>
+                    <th style="width: 15%;">No. Siri Pendaftaran</th>
+                    <th style="width: 25%;">Keterangan Aset</th>
+                    <th style="width: 10%;">Tarikh<br>Dipinjam</th>
+                    <th style="width: 10%;">Jangka<br>Pulang</th>
+                    <th style="width: 10%;">Kelulusan<br><span style="font-size: 8pt; font-weight: normal;">(Lulus/Tidak)</span></th>
+                    <th style="width: 10%;">Tarikh<br>Dipulangkan</th>
+                    <th style="width: 10%;">Tarikh<br>Diterima</th>
+                    <th style="width: 5%; border: none; background: white;" class="no-print"></th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Javascript will populate this -->
+            </tbody>
+        </table>
+
+        <!-- Bahagian Tandatangan -->
+        <div class="signature-grid">
+            
+            <!-- Kiri: Peminjam & Pemulang -->
+            <div>
+                <div class="sig-box">
+                    <div class="sig-title">(Tandatangan Peminjam)</div>
+                    <div class="sig-row">
+                        <span class="sig-label">Nama</span><span class="sig-colon">:</span>
+                        <input type="text" class="sig-input">
+                    </div>
+                    <div class="sig-row">
+                        <span class="sig-label">Jawatan</span><span class="sig-colon">:</span>
+                        <input type="text" class="sig-input">
+                    </div>
+                    <div class="sig-row">
+                        <span class="sig-label">Tarikh</span><span class="sig-colon">:</span>
+                        <input type="text" class="sig-input">
+                    </div>
+                </div>
+                
+                <div class="sig-box" style="margin-top: 30px;">
+                    <div class="sig-title">(Tandatangan Pemulang)</div>
+                    <div class="sig-row">
+                        <span class="sig-label">Nama</span><span class="sig-colon">:</span>
+                        <input type="text" class="sig-input">
+                    </div>
+                    <div class="sig-row">
+                        <span class="sig-label">Jawatan</span><span class="sig-colon">:</span>
+                        <input type="text" class="sig-input">
+                    </div>
+                    <div class="sig-row">
+                        <span class="sig-label">Tarikh</span><span class="sig-colon">:</span>
+                        <input type="text" class="sig-input">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kanan: Pelulus & Penerima -->
+            <div>
+                <div class="sig-box">
+                    <div class="sig-title">(Tandatangan Pelulus)</div>
+                    <div class="sig-row">
+                        <span class="sig-label">Nama</span><span class="sig-colon">:</span>
+                        <input type="text" class="sig-input">
+                    </div>
+                    <div class="sig-row">
+                        <span class="sig-label">Jawatan</span><span class="sig-colon">:</span>
+                        <input type="text" class="sig-input">
+                    </div>
+                    <div class="sig-row">
+                        <span class="sig-label">Tarikh</span><span class="sig-colon">:</span>
+                        <input type="text" class="sig-input">
+                    </div>
+                </div>
+
+                <div class="sig-box" style="margin-top: 30px;">
+                    <div class="sig-title">(Tandatangan Penerima)</div>
+                    <div class="sig-row">
+                        <span class="sig-label">Nama</span><span class="sig-colon">:</span>
+                        <input type="text" class="sig-input">
+                    </div>
+                    <div class="sig-row">
+                        <span class="sig-label">Jawatan</span><span class="sig-colon">:</span>
+                        <input type="text" class="sig-input">
+                    </div>
+                    <div class="sig-row">
+                        <span class="sig-label">Tarikh</span><span class="sig-colon">:</span>
+                        <input type="text" class="sig-input">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        function createRow(index) {
+            return `
+                <tr>
+                    <td style="text-align: center;">${index}</td>
+                    <td><div class="editable-cell" contenteditable="true"></div></td>
+                    <td><div class="editable-cell" contenteditable="true"></div></td>
+                    <td><div class="editable-cell" style="text-align: center;" contenteditable="true"></div></td>
+                    <td><div class="editable-cell" style="text-align: center;" contenteditable="true"></div></td>
+                    <td><div class="editable-cell" style="text-align: center;" contenteditable="true"></div></td>
+                    <td><div class="editable-cell" style="text-align: center;" contenteditable="true"></div></td>
+                    <td><div class="editable-cell" style="text-align: center;" contenteditable="true"></div></td>
+                    <td style="border: none; vertical-align: middle; text-align: center;" class="no-print">
+                        <span class="delete-btn" onclick="removeRow(this)" title="Padam baris ini">×</span>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function addRow() {
+            const tbody = document.getElementById('tableBody');
+            const rowCount = tbody.rows.length + 1;
+            tbody.insertAdjacentHTML('beforeend', createRow(rowCount));
+        }
+
+        function removeRow(btn) {
+            // Confirmation optional, but faster without
+            const row = btn.closest('tr');
+            row.remove();
+            
+            // Renumber rows
+            const rows = document.querySelectorAll('#tableBody tr');
+            rows.forEach((r, i) => {
+                r.cells[0].innerText = i + 1;
+            });
+        }
+
+        // Initialize with 3 rows on load
+        window.onload = () => {
+            addRow(); addRow(); addRow();
+        };
+    </script>
+</body>
+</html>
